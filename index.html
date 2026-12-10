@@ -34,10 +34,10 @@
         <span>📖 Terms &amp; Guide</span>
       </a>
 
-      <button class="ai-status-btn" id="openAiModalBtn" type="button">
+      <div class="ai-status-btn" id="aiStatusBadge" style="cursor:default;" title="AI service status (configured securely on the backend)">
         <span class="status-led" id="aiStatusLed"></span>
-        <span id="aiStatusText">Connect AI Key</span>
-      </button>
+        <span id="aiStatusText">Checking AI...</span>
+      </div>
 
       <button class="icon-btn" id="openGuideBtn" type="button" title="Quick Summary &amp; Sign Conventions">?</button>
 
@@ -452,13 +452,12 @@
           <div>
             <div class="section-title">AI Model Derivation &amp; Accuracy Cross-Check</div>
             <div class="section-sub">
-              Use your own API key (Gemini, OpenAI, Claude, OpenRouter, DeepSeek, Groq, or Ollama) to generate detailed derivations or independently cross-check deflection values.
+              Powered securely by the backend AI service — generate detailed textbook derivations, independently cross-check deflection accuracy, or ask follow-up questions below.
             </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn-3d btn-3d-primary btn-sm" id="aiVerifiedBtn" type="button">✦ Generate AI Step-by-Step</button>
             <button class="btn-3d btn-3d-aurora btn-sm" id="aiIndependentBtn" type="button">✓ Independent Cross-Check</button>
-            <button class="btn-3d btn-3d-ghost btn-sm" id="aiSettingsInlineBtn" type="button">API Key Settings</button>
           </div>
         </div>
 
@@ -521,77 +520,6 @@
           <strong>Full Step-by-Step Guide, Definitions &amp; Visual Symbols</strong>
           <a href="glossary.html" style="color:var(--wisteria); font-weight:800;">Open the Terms &amp; Visual Guide page →</a> for step-by-step usage instructions and illustrated explanations of every symbol and diagram.
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       AI API KEY CONFIGURATION MODAL
-       ========================================================= -->
-  <div class="modal-backdrop" id="aiModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div class="modal-title" id="aiModalTitle">AI Model API Configuration</div>
-        <button class="icon-btn" id="closeAiModalBtn" type="button" aria-label="Close">✕</button>
-      </div>
-
-      <p class="hint-text" style="margin-top:0; margin-bottom:14px;">
-        Connect your own API key from Gemini, OpenAI, Anthropic Claude, OpenRouter, DeepSeek, Groq, or local Ollama. Your key stays strictly in your browser.
-      </p>
-
-      <div class="form-grid">
-        <div class="form-group span-2">
-          <label for="aiProviderSelect">AI Provider</label>
-          <select class="select-3d" id="aiProviderSelect">
-            <option value="gemini">Google Gemini (Fast &amp; generous free tier)</option>
-            <option value="openai">OpenAI (GPT-4o / GPT-4.1 / o3-mini)</option>
-            <option value="anthropic">Anthropic Claude (Sonnet / Haiku)</option>
-            <option value="openrouter">OpenRouter (100+ Models)</option>
-            <option value="deepseek">DeepSeek (deepseek-chat / reasoner)</option>
-            <option value="groq">Groq (Llama 3.3 / Qwen)</option>
-            <option value="custom">Custom / Local OpenAI-Compatible (Ollama)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="aiModelPreset">Recommended Model</label>
-          <select class="select-3d" id="aiModelPreset"></select>
-        </div>
-        <div class="form-group">
-          <label for="aiModelInput">Model ID</label>
-          <input class="input-3d" id="aiModelInput" type="text" />
-        </div>
-
-        <div class="form-group span-2 hidden" id="customBaseUrlGroup">
-          <label for="aiCustomBaseUrl">Custom Chat Completions Endpoint URL</label>
-          <input class="input-3d" id="aiCustomBaseUrl" type="text" placeholder="http://localhost:11434/v1/chat/completions" />
-        </div>
-
-        <div class="form-group span-2">
-          <label for="aiApiKeyInput">API Key</label>
-          <div class="key-input-wrap">
-            <input class="input-3d" id="aiApiKeyInput" type="password" placeholder="Enter your API key..." autocomplete="off" />
-            <button class="btn-3d btn-3d-ghost btn-sm" id="toggleKeyVisBtn" type="button">Show</button>
-          </div>
-          <div class="hint-text" id="aiKeyHint"></div>
-        </div>
-
-        <div class="form-group span-2">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input id="aiPersistKeyCheckbox" type="checkbox" checked style="accent-color:var(--wisteria);" />
-            <span>Remember API key in this browser (uncheck for session-only)</span>
-          </label>
-        </div>
-      </div>
-
-      <div id="aiTestResult" class="hint-text" style="margin-top:10px; font-weight:700;"></div>
-
-      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px; flex-wrap:wrap;">
-        <div style="display:flex; gap:8px;">
-          <button class="btn-3d btn-3d-ghost btn-sm" id="testAiKeyBtn" type="button">Test Connection</button>
-          <button class="btn-3d btn-3d-ghost btn-sm" id="clearAiKeyBtn" type="button" style="color:var(--mauve-accent);">Clear Key</button>
-        </div>
-        <button class="btn-3d btn-3d-primary btn-sm" id="saveAiModalBtn" type="button">Save &amp; Connect</button>
       </div>
     </div>
   </div>

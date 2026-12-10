@@ -41,7 +41,7 @@
     loads: [],
     solution: null,
     probeX: 0,
-    aiSettings: AIService.loadSettings(),
+    aiStatus: { configured: false, provider: 'Google Gemini', model: '' },
     tutorHistory: []
   };
 
@@ -1289,64 +1289,28 @@
   }
 
   // =========================================================================
-  // AI Model Configuration & Execution
+  // Backend-Managed AI Status & Execution (API Key Hidden on Backend)
   // =========================================================================
-  function updateAiStatusBadge() {
-    const s = state.aiSettings;
-    const hasKey = Boolean((s.apiKey && s.apiKey.trim()) || s.provider === 'custom');
+  async function refreshAiStatusBadge() {
+    const status = await AIService.checkBackendStatus();
+    state.aiStatus = status;
     const led = $('aiStatusLed');
     const txt = $('aiStatusText');
-    if (hasKey) {
+    if (status.configured) {
       led.classList.add('connected');
-      txt.textContent = `${AIService.PROVIDERS[s.provider]?.name || s.provider}`;
+      txt.textContent = '✦ AI Ready';
+    } else if (status.offlineFileMode) {
+      led.classList.remove('connected');
+      txt.textContent = 'AI (Start Local Server)';
     } else {
       led.classList.remove('connected');
-      txt.textContent = 'Connect AI Key';
+      txt.textContent = 'AI Offline';
     }
-  }
-
-  function populateAiModal() {
-    const s = state.aiSettings;
-    $('aiProviderSelect').value = s.provider;
-    syncProviderModels(s.provider, s.model);
-    $('aiApiKeyInput').value = s.apiKey || '';
-    $('aiCustomBaseUrl').value = s.customBaseUrl || 'http://localhost:11434/v1/chat/completions';
-    $('aiPersistKeyCheckbox').checked = s.persistKey !== false;
-    $('aiTestResult').textContent = '';
-  }
-
-  function syncProviderModels(providerKey, selectedModel) {
-    const info = AIService.PROVIDERS[providerKey] || AIService.PROVIDERS.gemini;
-    const presetSel = $('aiModelPreset');
-    presetSel.innerHTML = info.models.map((m) => `<option value="${m}">${m}</option>`).join('');
-    const modelToUse = selectedModel || info.defaultModel;
-    if (info.models.includes(modelToUse)) presetSel.value = modelToUse;
-    $('aiModelInput').value = modelToUse;
-    $('aiApiKeyInput').placeholder = info.placeholderKey || 'Enter API key...';
-    $('aiKeyHint').textContent = info.keyHint || '';
-    $('customBaseUrlGroup').classList.toggle('hidden', providerKey !== 'custom');
-  }
-
-  function readAiSettingsFromModal() {
-    return {
-      provider: $('aiProviderSelect').value,
-      model: $('aiModelInput').value.trim() || AIService.PROVIDERS[$('aiProviderSelect').value].defaultModel,
-      apiKey: $('aiApiKeyInput').value.trim(),
-      customBaseUrl: $('aiCustomBaseUrl').value.trim(),
-      persistKey: $('aiPersistKeyCheckbox').checked,
-      aiMode: state.aiSettings.aiMode || 'verified'
-    };
   }
 
   async function runAiDerivation(mode) {
     if (!state.solution) {
       showToast('Calculate a beam (or pick a ready-made example) first.');
-      return;
-    }
-    const s = state.aiSettings;
-    if (!s.apiKey && s.provider !== 'custom') {
-      openAiModal();
-      showToast('Add your AI API key first to enable AI-powered derivations.');
       return;
     }
 
@@ -1359,18 +1323,19 @@
 
     const box = $('aiSolutionBox');
     box.classList.remove('hidden');
-    $('aiModelStamp').textContent = `${AIService.PROVIDERS[s.provider]?.name} (${s.model})`;
+    $('aiModelStamp').textContent = state.aiStatus.model ? `${state.aiStatus.provider} (${state.aiStatus.model})` : 'Backend AI';
     $('aiVerifyBanner').innerHTML = '';
-    $('aiMarkdownOutput').innerHTML = `<div style="display:flex; align-items:center; gap:10px; padding:10px 0;"><span class="spinner" style="border-top-color:var(--wisteria);"></span> Querying ${escapeHtml(s.model)}...</div>`;
+    $('aiMarkdownOutput').innerHTML = `<div style="display:flex; align-items:center; gap:10px; padding:10px 0;"><span class="spinner" style="border-top-color:var(--wisteria);"></span> Generating ${mode === 'independent' ? 'independent cross-check' : 'step-by-step derivation'}...</div>`;
 
     try {
-      const result = await AIService.generateSolution(s, state.solution, state.activeMethod, mode);
+      const result = await AIService.generateSolution(state.solution, state.activeMethod, mode);
+      $('aiModelStamp').textContent = `${result.provider} (${result.model})`;
       if (result.verification) {
         const v = result.verification;
         $('aiVerifyBanner').innerHTML = `
           <div class="ai-verify-badge ${v.matched ? 'pass' : 'warn'}">
             ${v.matched ? '✓ Independent AI Cross-Check PASSED' : '⚠ Independent AI Deviation Detected'} —
-            AI: ${v.aiDefl.toFixed(4)} vs. Solver: ${v.engineDefl.toFixed(4)} (Δ = ${v.deflErrPct.toFixed(2)}%)
+            AI: ${v.aiDefl.toFixed(4)} ${v.unit} vs. Solver: ${v.engineDefl.toFixed(4)} ${v.unit} (Δ = ${v.deflErrPct.toFixed(2)}%)
           </div>`;
       } else {
         $('aiVerifyBanner').innerHTML = `
@@ -1396,19 +1361,13 @@
     const input = $('tutorInput');
     const q = (overrideQuestion !== undefined ? overrideQuestion : input.value).trim();
     if (!q) return;
-    const s = state.aiSettings;
-    if (!s.apiKey && s.provider !== 'custom') {
-      openAiModal();
-      showToast('Connect an AI API key to chat with the Structural Tutor.');
-      return;
-    }
 
     input.value = '';
     state.tutorHistory.push({ role: 'user', content: q });
     renderTutorMessages(true);
 
     try {
-      const reply = await AIService.askTutor(s, state.solution, state.activeMethod, state.tutorHistory.slice(0, -1), q);
+      const reply = await AIService.askTutor(state.solution, state.activeMethod, state.tutorHistory.slice(0, -1), q);
       state.tutorHistory.push({ role: 'assistant', content: reply });
       renderTutorMessages(false);
     } catch (err) {
@@ -1433,11 +1392,6 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  function openAiModal() {
-    populateAiModal();
-    $('aiModalBackdrop').classList.add('open');
-  }
-  function closeAiModal() { $('aiModalBackdrop').classList.remove('open'); }
   function openGuideModal() { $('guideModalBackdrop').classList.add('open'); }
   function closeGuideModal() { $('guideModalBackdrop').classList.remove('open'); }
 
@@ -1516,7 +1470,7 @@
     viewer3d = new Viewer3D($('viewer3dContainer'));
 
     syncUnitSystemUI(true);
-    updateAiStatusBadge();
+    refreshAiStatusBadge();
 
     // Unit System Toggle (SI Metric vs English US)
     $('unitSystemPills').querySelectorAll('.unit-pill').forEach((btn) => {
@@ -1632,7 +1586,6 @@
       btn.addEventListener('click', () => switchWorkspaceTab(btn.dataset.wsTab));
     });
     $('jumpToAiBtn').addEventListener('click', () => switchWorkspaceTab('ai'));
-    $('aiSettingsInlineBtn').addEventListener('click', openAiModal);
 
     // 3D Stage Controls
     $('view3dModeGroup').querySelectorAll('.pill-btn').forEach((btn) => {
@@ -1685,53 +1638,11 @@
       chip.addEventListener('click', () => sendTutorMessage(chip.textContent));
     });
 
-    // Modals (Guide & AI Settings)
+    // Quick Summary Modal (?)
     $('openGuideBtn').addEventListener('click', openGuideModal);
     $('closeGuideModalBtn').addEventListener('click', closeGuideModal);
     $('guideModalBackdrop').addEventListener('click', (e) => {
       if (e.target === $('guideModalBackdrop')) closeGuideModal();
-    });
-
-    $('openAiModalBtn').addEventListener('click', openAiModal);
-    $('closeAiModalBtn').addEventListener('click', closeAiModal);
-    $('aiModalBackdrop').addEventListener('click', (e) => {
-      if (e.target === $('aiModalBackdrop')) closeAiModal();
-    });
-    $('aiProviderSelect').addEventListener('change', (e) => syncProviderModels(e.target.value, null));
-    $('aiModelPreset').addEventListener('change', (e) => { $('aiModelInput').value = e.target.value; });
-    $('toggleKeyVisBtn').addEventListener('click', () => {
-      const inp = $('aiApiKeyInput');
-      const showing = inp.type === 'text';
-      inp.type = showing ? 'password' : 'text';
-      $('toggleKeyVisBtn').textContent = showing ? 'Show' : 'Hide';
-    });
-    $('testAiKeyBtn').addEventListener('click', async () => {
-      const testSettings = readAiSettingsFromModal();
-      const resEl = $('aiTestResult');
-      resEl.style.color = 'var(--text-secondary)';
-      resEl.textContent = 'Testing connection...';
-      try {
-        const msg = await AIService.testConnection(testSettings);
-        resEl.style.color = '#2c8a66';
-        resEl.textContent = `✓ ${msg}`;
-      } catch (err) {
-        resEl.style.color = 'var(--mauve-accent)';
-        resEl.textContent = `✕ Failed: ${err.message}`;
-      }
-    });
-    $('clearAiKeyBtn').addEventListener('click', () => {
-      $('aiApiKeyInput').value = '';
-      state.aiSettings.apiKey = '';
-      AIService.saveSettings(state.aiSettings);
-      updateAiStatusBadge();
-      showToast('API key cleared');
-    });
-    $('saveAiModalBtn').addEventListener('click', () => {
-      state.aiSettings = readAiSettingsFromModal();
-      AIService.saveSettings(state.aiSettings);
-      updateAiStatusBadge();
-      closeAiModal();
-      showToast(`Connected ${AIService.PROVIDERS[state.aiSettings.provider]?.name}`);
     });
 
     // Theme & Print
