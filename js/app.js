@@ -1289,23 +1289,10 @@
   }
 
   // =========================================================================
-  // Backend-Managed AI Status & Execution (API Key Hidden on Backend)
+  // Backend-Managed AI Status (Silent) & Execution
   // =========================================================================
-  async function refreshAiStatusBadge() {
-    const status = await AIService.checkBackendStatus();
-    state.aiStatus = status;
-    const led = $('aiStatusLed');
-    const txt = $('aiStatusText');
-    if (status.configured) {
-      led.classList.add('connected');
-      txt.textContent = '✦ AI Ready';
-    } else if (status.offlineFileMode) {
-      led.classList.remove('connected');
-      txt.textContent = 'AI (Start Local Server)';
-    } else {
-      led.classList.remove('connected');
-      txt.textContent = 'AI Offline';
-    }
+  async function refreshAiStatusSilently() {
+    state.aiStatus = await AIService.checkBackendStatus();
   }
 
   async function runAiDerivation(mode) {
@@ -1470,7 +1457,7 @@
     viewer3d = new Viewer3D($('viewer3dContainer'));
 
     syncUnitSystemUI(true);
-    refreshAiStatusBadge();
+    refreshAiStatusSilently();
 
     // Unit System Toggle (SI Metric vs English US)
     $('unitSystemPills').querySelectorAll('.unit-pill').forEach((btn) => {
@@ -1585,7 +1572,16 @@
     $('workspaceTabs').querySelectorAll('.ws-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchWorkspaceTab(btn.dataset.wsTab));
     });
-    $('jumpToAiBtn').addEventListener('click', () => switchWorkspaceTab('ai'));
+    $('jumpToAiBtn').addEventListener('click', () => {
+      switchWorkspaceTab('ai');
+      $('tutorInput').focus();
+    });
+    if ($('jumpToAiPointBtn')) {
+      $('jumpToAiPointBtn').addEventListener('click', () => {
+        switchWorkspaceTab('ai');
+        $('tutorInput').focus();
+      });
+    }
 
     // 3D Stage Controls
     $('view3dModeGroup').querySelectorAll('.pill-btn').forEach((btn) => {

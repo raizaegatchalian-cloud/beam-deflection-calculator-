@@ -34,11 +34,6 @@
         <span>📖 Terms &amp; Guide</span>
       </a>
 
-      <div class="ai-status-btn" id="aiStatusBadge" style="cursor:default;" title="AI service status (configured securely on the backend)">
-        <span class="status-led" id="aiStatusLed"></span>
-        <span id="aiStatusText">Checking AI...</span>
-      </div>
-
       <button class="icon-btn" id="openGuideBtn" type="button" title="Quick Summary &amp; Sign Conventions">?</button>
 
       <button class="icon-btn" id="printReportBtn" type="button" title="Print / Save as PDF">
@@ -406,7 +401,7 @@
             <span class="diagram-tag" id="pointTabBadge" style="background:rgba(142,164,196,0.28); color:inherit;">x = —</span>
           </button>
           <button class="ws-tab" data-ws-tab="ai" type="button">
-            <span>✦ AI Solver &amp; Tutor</span>
+            <span>💬 Need Help? Ask Tutor</span>
           </button>
         </div>
       </nav>
@@ -424,7 +419,7 @@
             <div class="section-sub">Step-by-step computation for the position (x_max) and value of maximum deflection.</div>
           </div>
           <button class="btn-3d btn-3d-aurora btn-sm no-print" id="jumpToAiBtn" type="button">
-            ✦ Explain or Verify with AI
+            💬 Don’t understand a step? Ask Tutor
           </button>
         </div>
         <div id="builtInSolutionMaxContainer"></div>
@@ -437,49 +432,42 @@
             <div class="section-title" id="solutionPointTitle">Slope &amp; Deflection at Any Point x — Double Integration Method</div>
             <div class="section-sub">Synced with the <strong>Inspect Point x</strong> slider above — or type any exact position along the beam below.</div>
           </div>
-          <div class="point-x-inline no-print">
-            <label for="pointSolutionXInput">Point x =</label>
-            <input class="input-3d" id="pointSolutionXInput" type="number" step="0.05" min="0" placeholder="0.00" />
-            <span id="pointSolutionXUnit">m</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" class="no-print">
+            <div class="point-x-inline">
+              <label for="pointSolutionXInput">Point x =</label>
+              <input class="input-3d" id="pointSolutionXInput" type="number" step="0.05" min="0" placeholder="0.00" />
+              <span id="pointSolutionXUnit">m</span>
+            </div>
+            <button class="btn-3d btn-3d-aurora btn-sm" id="jumpToAiPointBtn" type="button">
+              💬 Have questions? Ask Tutor
+            </button>
           </div>
         </div>
         <div id="builtInSolutionPointContainer"></div>
       </section>
 
-      <!-- TAB PANEL 4: AI SOLVER & TUTOR -->
+      <!-- TAB PANEL 4: NEED HELP? ASK AI TUTOR -->
       <section class="card-3d hidden" id="panelAi">
         <div class="ai-hero-bar">
           <div>
-            <div class="section-title">AI Model Derivation &amp; Accuracy Cross-Check</div>
+            <div class="section-title">Don’t Understand a Step or Have Questions?</div>
             <div class="section-sub">
-              Powered securely by the backend AI service — generate detailed textbook derivations, independently cross-check deflection accuracy, or ask follow-up questions below.
+              Ask the AI Tutor anything about how this beam was solved, what a diagram shows, or why a formula is used.
             </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-3d btn-3d-primary btn-sm" id="aiVerifiedBtn" type="button">✦ Generate AI Step-by-Step</button>
-            <button class="btn-3d btn-3d-aurora btn-sm" id="aiIndependentBtn" type="button">✓ Independent Cross-Check</button>
+            <button class="btn-3d btn-3d-primary btn-sm" id="aiVerifiedBtn" type="button">✦ Explain Full Solution Simply</button>
+            <button class="btn-3d btn-3d-aurora btn-sm" id="aiIndependentBtn" type="button">✓ Double-Check Accuracy</button>
           </div>
         </div>
 
-        <div class="ai-solution-box hidden" id="aiSolutionBox">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <div style="font-weight:800; font-size:0.9rem; display:flex; align-items:center; gap:8px;">
-              <span>✦ AI Model Output</span>
-              <span class="diagram-tag" id="aiModelStamp">Model</span>
-            </div>
-            <button class="link-btn" id="clearAiOutputBtn" type="button">Clear output</button>
-          </div>
-          <div id="aiVerifyBanner"></div>
-          <div class="ai-markdown-body" id="aiMarkdownOutput"></div>
-        </div>
-
-        <div>
-          <div class="section-title" style="font-size:0.9rem; margin-bottom:8px;">Ask the AI Structural Tutor</div>
+        <div style="margin-bottom:16px;">
+          <div class="section-title" style="font-size:0.9rem; margin-bottom:8px;">Ask Your Question</div>
           <div class="starter-chips" id="tutorStarterChips">
-            <button class="starter-chip" type="button">Explain how max deflection was found</button>
-            <button class="starter-chip" type="button">Why is the deflection value negative?</button>
+            <button class="starter-chip" type="button">I don’t understand the solution process — explain it simply</button>
+            <button class="starter-chip" type="button">How was the maximum deflection found?</button>
             <button class="starter-chip" type="button">How do the 3 methods differ on this beam?</button>
-            <button class="starter-chip" type="button">What happens if I double the beam depth?</button>
+            <button class="starter-chip" type="button">What happens if I change the beam material or size?</button>
           </div>
           <div class="tutor-messages" id="tutorMessages"></div>
           <div class="tutor-input-row">
@@ -487,12 +475,24 @@
               class="input-3d"
               id="tutorInput"
               type="text"
-              placeholder="Ask any question about this beam, its diagrams, or a step in the solution..."
+              placeholder="Confused about a step, symbol, or formula? Type your question here..."
             />
             <button class="btn-3d btn-3d-primary btn-sm" id="tutorSendBtn" type="button" style="white-space:nowrap;">
-              Send
+              Ask Tutor
             </button>
           </div>
+        </div>
+
+        <div class="ai-solution-box hidden" id="aiSolutionBox">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="font-weight:800; font-size:0.9rem; display:flex; align-items:center; gap:8px;">
+              <span>✦ Detailed Walkthrough</span>
+              <span class="diagram-tag" id="aiModelStamp">AI Tutor</span>
+            </div>
+            <button class="link-btn" id="clearAiOutputBtn" type="button">Clear output</button>
+          </div>
+          <div id="aiVerifyBanner"></div>
+          <div class="ai-markdown-body" id="aiMarkdownOutput"></div>
         </div>
       </section>
     </div>
