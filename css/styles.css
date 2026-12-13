@@ -1268,9 +1268,9 @@ html, body {
 
 .toast {
   position: fixed;
-  right: 22px;
+  left: 22px;
   bottom: 22px;
-  z-index: 200;
+  z-index: 210;
   padding: 11px 16px;
   border-radius: 13px;
   background: var(--wisteria-ink);
@@ -1285,6 +1285,121 @@ html, body {
   pointer-events: none;
 }
 .toast.show { transform: translateY(0); opacity: 1; }
+
+/* ==========================================================================
+   Floating "Need Help? Ask AI Tutor" Button & Slide-Up Drawer
+   ========================================================================== */
+.tutor-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border-radius: 99px;
+  border: 1px solid rgba(243, 238, 248, 0.45);
+  background: linear-gradient(135deg, var(--wisteria) 0%, #5a4875 55%, var(--aurora-deep) 100%);
+  color: var(--starlight);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #3f2f57,
+    0 16px 32px -6px rgba(76, 59, 99, 0.52),
+    inset 0 1px 0 rgba(243, 238, 248, 0.4);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.tutor-fab:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.tutor-fab:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #3f2f57, 0 8px 18px -4px rgba(76, 59, 99, 0.45);
+}
+
+.tutor-drawer {
+  position: fixed;
+  right: 22px;
+  bottom: 84px;
+  z-index: 155;
+  width: 410px;
+  max-width: calc(100vw - 28px);
+  max-height: min(620px, calc(100vh - 110px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card-solid);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 22px;
+  box-shadow: 0 26px 60px -14px rgba(36, 27, 53, 0.48);
+  overflow: hidden;
+  transform: translateY(16px) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.tutor-drawer.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.tutor-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, var(--wisteria), #5b4973);
+  color: var(--starlight);
+}
+.tutor-drawer-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tutor-drawer-sub {
+  font-size: 0.71rem;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+.tutor-drawer-close {
+  border: none;
+  background: rgba(243, 238, 248, 0.18);
+  color: var(--starlight);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 800;
+}
+.tutor-drawer-close:hover { background: rgba(243, 238, 248, 0.3); }
+
+.tutor-drawer-body {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+.tutor-drawer-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 150px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+.tutor-drawer-footer {
+  padding: 11px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+  display: flex;
+  gap: 8px;
+}
 
 .hidden { display: none !important; }
 

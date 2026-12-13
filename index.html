@@ -524,6 +524,48 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       FLOATING "NEED HELP? ASK AI TUTOR" WIDGET (ALWAYS VISIBLE)
+       ========================================================= -->
+  <button class="tutor-fab no-print" id="tutorFabBtn" type="button" aria-label="Open AI Tutor">
+    <span>💬 Need Help? Ask AI Tutor</span>
+  </button>
+
+  <aside class="tutor-drawer no-print" id="tutorDrawer" aria-label="AI Structural Tutor">
+    <div class="tutor-drawer-head">
+      <div>
+        <div class="tutor-drawer-title">💬 AI Structural Tutor</div>
+        <div class="tutor-drawer-sub">Don’t understand a step or have questions? Ask anytime.</div>
+      </div>
+      <button class="tutor-drawer-close" id="tutorDrawerCloseBtn" type="button" aria-label="Close Tutor">✕</button>
+    </div>
+
+    <div class="tutor-drawer-body">
+      <div class="starter-chips" id="drawerStarterChips" style="margin-bottom:2px;">
+        <button class="starter-chip" type="button">Explain the solution process simply</button>
+        <button class="starter-chip" type="button">How was max deflection calculated?</button>
+        <button class="starter-chip" type="button">Compare all 3 methods for this beam</button>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-3d btn-3d-ghost btn-sm" id="drawerExplainBtn" type="button" style="flex:1;">✦ Full Walkthrough</button>
+        <button class="btn-3d btn-3d-ghost btn-sm" id="drawerVerifyBtn" type="button" style="flex:1;">✓ Double-Check</button>
+      </div>
+
+      <div class="tutor-drawer-msgs" id="drawerTutorMessages"></div>
+    </div>
+
+    <div class="tutor-drawer-footer">
+      <input
+        class="input-3d"
+        id="drawerTutorInput"
+        type="text"
+        placeholder="Ask about any step, formula, or diagram..."
+      />
+      <button class="btn-3d btn-3d-primary btn-sm" id="drawerTutorSendBtn" type="button">Ask</button>
+    </div>
+  </aside>
+
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>

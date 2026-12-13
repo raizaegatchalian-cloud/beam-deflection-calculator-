@@ -144,13 +144,21 @@
 
   /**
    * Interactive AI Structural Engineering Tutor follow-up via backend
+   * Works both when a beam is solved AND when the user asks general questions on the blank screen!
    */
   async function askTutor(sol, method, history, question) {
-    const brief = BeamStudio.SolutionBuilder.buildEngineeringBrief(sol, true);
-    const systemPrompt =
-      `You are an interactive Structural Analysis Tutor embedded inside BeamStudio 3D. ` +
-      `The user is currently analyzing the following beam using the "${method}" method:\n\n${brief}\n\n` +
-      `Answer their question clearly, concisely, and accurately using LaTeX ($...$ and $$...$$) where helpful.`;
+    let systemPrompt = '';
+    if (sol) {
+      const brief = BeamStudio.SolutionBuilder.buildEngineeringBrief(sol, true);
+      systemPrompt =
+        `You are a friendly, clear Structural Analysis Tutor embedded inside BeamStudio 3D (a statically determinate beam calculator for Double Integration, Moment-Area, and Conjugate Beam methods). ` +
+        `The user is currently analyzing the following beam using the "${method}" method:\n\n${brief}\n\n` +
+        `Answer their question clearly, concisely, and in easy-to-understand language using LaTeX ($...$ and $$...$$) where helpful.`;
+    } else {
+      systemPrompt =
+        `You are a friendly, clear Structural Analysis Tutor embedded inside BeamStudio 3D (a statically determinate beam deflection, shear, and moment calculator supporting Double Integration, Moment-Area, and Conjugate Beam methods in SI and English units, plus Constant EI mode). ` +
+        `The user has not calculated a beam yet. Help answer their question about beam mechanics, formulas, or how to enter inputs in BeamStudio 3D clearly and concisely using LaTeX ($...$ and $$...$$) where helpful.`;
+    }
 
     const msgs = [...history.slice(-8), { role: 'user', content: question }];
     const resp = await callBackendAI(systemPrompt, msgs);

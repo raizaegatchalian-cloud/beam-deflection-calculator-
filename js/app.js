@@ -1340,16 +1340,13 @@
     }
   }
 
-  async function sendTutorMessage(overrideQuestion) {
-    if (!state.solution) {
-      showToast('Calculate a beam or pick a ready-made example first.');
-      return;
-    }
-    const input = $('tutorInput');
+  async function sendTutorMessage(overrideQuestion, sourceInputEl) {
+    const input = sourceInputEl || $('tutorInput');
     const q = (overrideQuestion !== undefined ? overrideQuestion : input.value).trim();
     if (!q) return;
 
-    input.value = '';
+    if ($('tutorInput')) $('tutorInput').value = '';
+    if ($('drawerTutorInput')) $('drawerTutorInput').value = '';
     state.tutorHistory.push({ role: 'user', content: q });
     renderTutorMessages(true);
 
@@ -1364,19 +1361,46 @@
   }
 
   function renderTutorMessages(loading) {
-    const box = $('tutorMessages');
-    box.innerHTML = state.tutorHistory
-      .map(
-        (m) => `
-      <div class="tutor-msg ${m.role}">
-        ${m.role === 'user' ? escapeHtml(m.content) : renderMarkdownWithMath(m.content)}
-      </div>`
-      )
-      .join('');
-    if (loading) {
-      box.innerHTML += `<div class="tutor-msg assistant"><span class="spinner" style="border-top-color:var(--wisteria);"></span> Thinking...</div>`;
+    const emptyGreeting = `<div class="tutor-msg assistant">Hi! If you don’t understand a step, symbol, or formula — or want to check how deflection was calculated — just ask your question below.</div>`;
+    const html =
+      state.tutorHistory.length === 0 && !loading
+        ? emptyGreeting
+        : state.tutorHistory
+            .map(
+              (m) => `
+          <div class="tutor-msg ${m.role}">
+            ${m.role === 'user' ? escapeHtml(m.content) : renderMarkdownWithMath(m.content)}
+          </div>`
+            )
+            .join('') +
+          (loading ? `<div class="tutor-msg assistant"><span class="spinner" style="border-top-color:var(--wisteria);"></span> Thinking...</div>` : '');
+
+    const tabBox = $('tutorMessages');
+    if (tabBox) {
+      tabBox.innerHTML = html;
+      tabBox.scrollTop = tabBox.scrollHeight;
     }
-    box.scrollTop = box.scrollHeight;
+    const drawerBox = $('drawerTutorMessages');
+    if (drawerBox) {
+      drawerBox.innerHTML = html;
+      drawerBox.scrollTop = drawerBox.scrollHeight;
+    }
+  }
+
+  function openTutorDrawer() {
+    const drawer = $('tutorDrawer');
+    if (drawer) {
+      drawer.classList.add('open');
+      renderTutorMessages(false);
+      if ($('drawerTutorInput')) $('drawerTutorInput').focus();
+    }
+  }
+
+  function toggleTutorDrawer() {
+    const drawer = $('tutorDrawer');
+    if (!drawer) return;
+    if (drawer.classList.contains('open')) drawer.classList.remove('open');
+    else openTutorDrawer();
   }
 
   function openGuideModal() { $('guideModalBackdrop').classList.add('open'); }
@@ -1572,14 +1596,41 @@
     $('workspaceTabs').querySelectorAll('.ws-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchWorkspaceTab(btn.dataset.wsTab));
     });
-    $('jumpToAiBtn').addEventListener('click', () => {
-      switchWorkspaceTab('ai');
-      $('tutorInput').focus();
-    });
+    $('jumpToAiBtn').addEventListener('click', () => openTutorDrawer());
     if ($('jumpToAiPointBtn')) {
-      $('jumpToAiPointBtn').addEventListener('click', () => {
-        switchWorkspaceTab('ai');
-        $('tutorInput').focus();
+      $('jumpToAiPointBtn').addEventListener('click', () => openTutorDrawer());
+    }
+
+    // Floating AI Tutor Button & Slide-Up Drawer
+    if ($('tutorFabBtn')) {
+      $('tutorFabBtn').addEventListener('click', toggleTutorDrawer);
+    }
+    if ($('tutorDrawerCloseBtn')) {
+      $('tutorDrawerCloseBtn').addEventListener('click', () => $('tutorDrawer').classList.remove('open'));
+    }
+    if ($('drawerTutorSendBtn')) {
+      $('drawerTutorSendBtn').addEventListener('click', () => sendTutorMessage(undefined, $('drawerTutorInput')));
+    }
+    if ($('drawerTutorInput')) {
+      $('drawerTutorInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendTutorMessage(undefined, $('drawerTutorInput'));
+      });
+    }
+    if ($('drawerStarterChips')) {
+      $('drawerStarterChips').querySelectorAll('.starter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => sendTutorMessage(chip.textContent));
+      });
+    }
+    if ($('drawerExplainBtn')) {
+      $('drawerExplainBtn').addEventListener('click', () => {
+        $('tutorDrawer').classList.remove('open');
+        runAiDerivation('verified');
+      });
+    }
+    if ($('drawerVerifyBtn')) {
+      $('drawerVerifyBtn').addEventListener('click', () => {
+        $('tutorDrawer').classList.remove('open');
+        runAiDerivation('independent');
       });
     }
 
@@ -1664,8 +1715,9 @@
       resizeTimer = setTimeout(() => redrawCurrentCanvasesOnly(), 120);
     });
 
-    // Start completely blank on page open!
+    // Start completely blank on page open (with welcoming AI Tutor greeting ready)!
     renderEmptyState();
+    renderTutorMessages(false);
   }
 
   document.addEventListener('DOMContentLoaded', init);
