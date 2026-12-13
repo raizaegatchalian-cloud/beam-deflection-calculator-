@@ -1313,6 +1313,7 @@
     $('aiModelStamp').textContent = state.aiStatus.model ? `${state.aiStatus.provider} (${state.aiStatus.model})` : 'Backend AI';
     $('aiVerifyBanner').innerHTML = '';
     $('aiMarkdownOutput').innerHTML = `<div style="display:flex; align-items:center; gap:10px; padding:10px 0;"><span class="spinner" style="border-top-color:var(--wisteria);"></span> Generating ${mode === 'independent' ? 'independent cross-check' : 'step-by-step derivation'}...</div>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
     try {
       const result = await AIService.generateSolution(state.solution, state.activeMethod, mode);
@@ -1330,7 +1331,9 @@
             ✦ Verified AI Step-by-Step Derivation — Grounded against exact analytical solver
           </div>`;
       }
-      $('aiMarkdownOutput').innerHTML = renderMarkdownWithMath(result.markdown);
+      const cleanMd = result.markdown.replace(/```json\s*[\s\S]*?```/i, '').trim();
+      $('aiMarkdownOutput').innerHTML = renderMarkdownWithMath(cleanMd);
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
       $('aiMarkdownOutput').innerHTML = `<div style="color:var(--mauve-accent); font-weight:700;">AI Request Failed: ${escapeHtml(err.message)}</div>`;
       showToast(`AI Error: ${err.message}`);
@@ -1340,13 +1343,12 @@
     }
   }
 
-  async function sendTutorMessage(overrideQuestion, sourceInputEl) {
-    const input = sourceInputEl || $('tutorInput');
+  async function sendTutorMessage(overrideQuestion) {
+    const input = $('tutorInput');
     const q = (overrideQuestion !== undefined ? overrideQuestion : input.value).trim();
     if (!q) return;
 
-    if ($('tutorInput')) $('tutorInput').value = '';
-    if ($('drawerTutorInput')) $('drawerTutorInput').value = '';
+    input.value = '';
     state.tutorHistory.push({ role: 'user', content: q });
     renderTutorMessages(true);
 
@@ -1380,27 +1382,6 @@
       tabBox.innerHTML = html;
       tabBox.scrollTop = tabBox.scrollHeight;
     }
-    const drawerBox = $('drawerTutorMessages');
-    if (drawerBox) {
-      drawerBox.innerHTML = html;
-      drawerBox.scrollTop = drawerBox.scrollHeight;
-    }
-  }
-
-  function openTutorDrawer() {
-    const drawer = $('tutorDrawer');
-    if (drawer) {
-      drawer.classList.add('open');
-      renderTutorMessages(false);
-      if ($('drawerTutorInput')) $('drawerTutorInput').focus();
-    }
-  }
-
-  function toggleTutorDrawer() {
-    const drawer = $('tutorDrawer');
-    if (!drawer) return;
-    if (drawer.classList.contains('open')) drawer.classList.remove('open');
-    else openTutorDrawer();
   }
 
   function openGuideModal() { $('guideModalBackdrop').classList.add('open'); }
@@ -1596,42 +1577,14 @@
     $('workspaceTabs').querySelectorAll('.ws-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchWorkspaceTab(btn.dataset.wsTab));
     });
-    $('jumpToAiBtn').addEventListener('click', () => openTutorDrawer());
+    const jumpToAiTab = () => {
+      switchWorkspaceTab('ai');
+      const panel = $('panelAi');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('jumpToAiBtn').addEventListener('click', jumpToAiTab);
     if ($('jumpToAiPointBtn')) {
-      $('jumpToAiPointBtn').addEventListener('click', () => openTutorDrawer());
-    }
-
-    // Floating AI Tutor Button & Slide-Up Drawer
-    if ($('tutorFabBtn')) {
-      $('tutorFabBtn').addEventListener('click', toggleTutorDrawer);
-    }
-    if ($('tutorDrawerCloseBtn')) {
-      $('tutorDrawerCloseBtn').addEventListener('click', () => $('tutorDrawer').classList.remove('open'));
-    }
-    if ($('drawerTutorSendBtn')) {
-      $('drawerTutorSendBtn').addEventListener('click', () => sendTutorMessage(undefined, $('drawerTutorInput')));
-    }
-    if ($('drawerTutorInput')) {
-      $('drawerTutorInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') sendTutorMessage(undefined, $('drawerTutorInput'));
-      });
-    }
-    if ($('drawerStarterChips')) {
-      $('drawerStarterChips').querySelectorAll('.starter-chip').forEach((chip) => {
-        chip.addEventListener('click', () => sendTutorMessage(chip.textContent));
-      });
-    }
-    if ($('drawerExplainBtn')) {
-      $('drawerExplainBtn').addEventListener('click', () => {
-        $('tutorDrawer').classList.remove('open');
-        runAiDerivation('verified');
-      });
-    }
-    if ($('drawerVerifyBtn')) {
-      $('drawerVerifyBtn').addEventListener('click', () => {
-        $('tutorDrawer').classList.remove('open');
-        runAiDerivation('independent');
-      });
+      $('jumpToAiPointBtn').addEventListener('click', jumpToAiTab);
     }
 
     // 3D Stage Controls
